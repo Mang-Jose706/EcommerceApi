@@ -25,68 +25,67 @@ public class ProductService {
     }
 
     /**
-     * Initialize the service with 10+ sample products
+     * Initialize the service with 10+ sample products aligned with frontend
      */
     private void initializeSampleData() {
-        products.add(new Product(nextId++, "Air Jordan 1 Retro High", 
-            "Classic Air Jordan 1 Retro High shoe in black and white colorway", 
-            new BigDecimal("150.00"), "Sneakers", 25, 
-            "https://example.com/air-jordan-1.jpg"));
+        // Uniforms
+        products.add(new Product(nextId++, "Type-A Uniform", 
+            "Standard school Type-A uniform with premium fabric and comfortable fit. Perfect for daily school attendance.", 
+            new BigDecimal("1050.00"), "Uniforms", 45, 
+            ""));
         
-        products.add(new Product(nextId++, "Nike Air Force 1", 
-            "The timeless Nike Air Force 1 in all white", 
-            new BigDecimal("110.00"), "Sneakers", 40, 
-            "https://example.com/air-force-1.jpg"));
+        products.add(new Product(nextId++, "Type-B Uniform", 
+            "Alternative school Type-B uniform with modern design and durable material. Great for special occasions.", 
+            new BigDecimal("550.00"), "Uniforms", 52, 
+            ""));
         
-        products.add(new Product(nextId++, "Adidas Ultraboost", 
-            "Premium Adidas Ultraboost with boost cushioning technology", 
-            new BigDecimal("180.00"), "Sneakers", 15, 
-            "https://example.com/ultraboost.jpg"));
+        products.add(new Product(nextId++, "Polo Shirt", 
+            "Professional polo shirt suitable for formal events and casual gatherings. Classic and versatile design.", 
+            new BigDecimal("650.00"), "Uniforms", 38, 
+            ""));
         
-        products.add(new Product(nextId++, "Nike Running Shoe", 
-            "Lightweight running shoe with responsive cushioning", 
-            new BigDecimal("120.00"), "Running", 30, 
-            "https://example.com/running-shoe.jpg"));
+        // PE Uniforms
+        products.add(new Product(nextId++, "Type-A PE Uniform", 
+            "Comfortable PE uniform for physical education classes. Breathable fabric designed for active wear.", 
+            new BigDecimal("850.00"), "PE Uniforms", 60, 
+            ""));
         
-        products.add(new Product(nextId++, "Basketball Pro", 
-            "Professional basketball shoe with ankle support", 
-            new BigDecimal("200.00"), "Basketball", 18, 
-            "https://example.com/basketball-pro.jpg"));
+        products.add(new Product(nextId++, "Type-B PE Uniform", 
+            "Lightweight PE uniform for sports activities. Made with moisture-wicking material for comfortable wear.", 
+            new BigDecimal("450.00"), "PE Uniforms", 72, 
+            ""));
         
-        products.add(new Product(nextId++, "IDLace Premium", 
-            "Premium laced shoe with enhanced comfort and style", 
-            new BigDecimal("95.00"), "Casual", 50, 
-            "https://example.com/idlace-premium.jpg"));
+        // Accessories
+        products.add(new Product(nextId++, "ID Lace", 
+            "Standard ID lace for displaying school identification. Essential accessory for all students.", 
+            new BigDecimal("100.00"), "Accessories", 150, 
+            ""));
         
-        products.add(new Product(nextId++, "TypeA Classic", 
-            "Classic design shoe with versatile styling options", 
-            new BigDecimal("85.00"), "Casual", 60, 
-            "https://example.com/type-a-classic.jpg"));
+        products.add(new Product(nextId++, "ID Lace - White", 
+            "White-colored ID lace variant for displaying school identification. Clean and professional appearance.", 
+            new BigDecimal("120.00"), "Accessories", 130, 
+            ""));
         
-        products.add(new Product(nextId++, "TypeB Modern", 
-            "Modern shoe design with cutting-edge technology", 
-            new BigDecimal("175.00"), "Sneakers", 22, 
-            "https://example.com/type-b-modern.jpg"));
+        products.add(new Product(nextId++, "School Tie", 
+            "Official school tie with striped pattern. Perfect accessory to complete your uniform look.", 
+            new BigDecimal("250.00"), "Accessories", 80, 
+            ""));
         
-        products.add(new Product(nextId++, "Casual Comfort", 
-            "Everyday casual shoe with maximum comfort for all-day wear", 
-            new BigDecimal("75.00"), "Casual", 35, 
-            "https://example.com/casual-comfort.jpg"));
+        // Additional variants to reach 10+ products
+        products.add(new Product(nextId++, "Type-A Uniform - Navy", 
+            "Type-A uniform in navy blue variant. Premium quality with reinforced stitching for durability.", 
+            new BigDecimal("1080.00"), "Uniforms", 35, 
+            ""));
         
-        products.add(new Product(nextId++, "Performance Elite", 
-            "Elite performance shoe for athletes and fitness enthusiasts", 
-            new BigDecimal("220.00"), "Athletic", 12, 
-            "https://example.com/performance-elite.jpg"));
+        products.add(new Product(nextId++, "ID Lace - Black", 
+            "Black-colored ID lace for school identification. Sleek design complements any uniform.", 
+            new BigDecimal("110.00"), "Accessories", 120, 
+            ""));
         
-        products.add(new Product(nextId++, "Vintage Retro", 
-            "Retro-inspired shoe with vintage aesthetic and modern comfort", 
-            new BigDecimal("130.00"), "Casual", 28, 
-            "https://example.com/vintage-retro.jpg"));
-        
-        products.add(new Product(nextId++, "Urban Street", 
-            "Street-style shoe perfect for urban exploration", 
-            new BigDecimal("105.00"), "Casual", 45, 
-            "https://example.com/urban-street.jpg"));
+        products.add(new Product(nextId++, "Polo Shirt - White", 
+            "White polo shirt variant for versatile styling. High-quality fabric with comfortable fit.", 
+            new BigDecimal("675.00"), "Uniforms", 40, 
+            ""));
         
         // Set timestamps for all initial products
         products.forEach(product -> {
