@@ -1,5 +1,7 @@
 package com.ws101.Cardeno.Gabito.EcommerceApi.controller;
 
+import com.ws101.Cardeno.Gabito.EcommerceApi.exception.InvalidProductDataException;
+import com.ws101.Cardeno.Gabito.EcommerceApi.exception.ProductNotFoundException;
 import com.ws101.Cardeno.Gabito.EcommerceApi.model.Product;
 import com.ws101.Cardeno.Gabito.EcommerceApi.service.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,13 +38,14 @@ public class ProductController {
     /**
      * GET /api/v1/products/{id} - Retrieve a single product by ID
      * @param id Product ID
-     * @return ResponseEntity with product if found, 404 if not found
+     * @return Product if found
+     * @throws ProductNotFoundException if product not found (404)
      */
     @GetMapping("/{id}")
     public ResponseEntity<Product> getProductById(@PathVariable Long id) {
         Optional<Product> product = productService.getProductById(id);
         return product.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
     /**
@@ -54,8 +57,8 @@ public class ProductController {
      * - filterValue: The value to filter by (e.g., "Uniforms", "school", "100")
      * 
      * @param filterType Type of filter to apply
-     * @param filterValue Value to filter by
-     * @return ResponseEntity with filtered products
+     * @param fList of filtered products
+     * @throws InvalidProductDataException if invalid filter parameters
      */
     @GetMapping("/filter")
     public ResponseEntity<List<Product>> filterProducts(
@@ -67,14 +70,14 @@ public class ProductController {
         switch (filterType.toLowerCase()) {
             case "category":
                 if (filterValue == null || filterValue.isEmpty()) {
-                    return ResponseEntity.badRequest().build();
+                    throw new InvalidProductDataException("Filter value cannot be empty for category filter");
                 }
                 filteredProducts = productService.filterByCategory(filterValue);
                 break;
 
             case "name":
                 if (filterValue == null || filterValue.isEmpty()) {
-                    return ResponseEntity.badRequest().build();
+                    throw new InvalidProductDataException("Filter value cannot be empty for name filter");
                 }
                 filteredProducts = productService.filterByName(filterValue);
                 break;
@@ -82,19 +85,19 @@ public class ProductController {
             case "pricerange":
             case "price":
                 if (filterValue == null || filterValue.isEmpty()) {
-                    return ResponseEntity.badRequest().build();
+                    throw new InvalidProductDataException("Filter value cannot be empty for price filter");
                 }
                 // Expected format: "min-max" e.g., "100-500"
                 String[] prices = filterValue.split("-");
                 if (prices.length != 2) {
-                    return ResponseEntity.badRequest().build();
+                    throw new InvalidProductDataException("Price range must be in format 'min-max' (e.g., '100-500')");
                 }
                 try {
                     BigDecimal minPrice = new BigDecimal(prices[0].trim());
                     BigDecimal maxPrice = new BigDecimal(prices[1].trim());
                     filteredProducts = productService.filterByPriceRange(minPrice, maxPrice);
                 } catch (NumberFormatException e) {
-                    return ResponseEntity.badRequest().build();
+                    throw new InvalidProductDataException("Price values must be valid numbers", e);
                 }
                 break;
 
@@ -104,6 +107,7 @@ public class ProductController {
                 break;
 
             default:
+                throw new InvalidProductDataException("Unknown filter type: " + filterType + ". Valid types are: category, name, price, inStock"
                 return ResponseEntity.badRequest().body(null);
         }
 
@@ -113,26 +117,28 @@ public class ProductController {
     /**
      * POST /api/v1/products - Create a new product
      * @param product Product object to create (without ID)
-     * @return ResponseEntity with created product and 201 status
+     * @throws InvalidProductDataException if required fields are missing (400)
      */
     @PostMapping
     public ResponseEntity<Product> createProduct(@RequestBody Product product) {
         // Validate required fields
-        if (product.getName() == null || product.getName().isEmpty() ||
-            product.getPrice() == null || product.getCategory() == null ||
-            product.getStockQuantity() == null) {
+        if (product.getName() == null || product.getName().isEmpty()) {
+            throw new InvalidProductDataException("Product name is required");
+        }
+        if (product.getPrice() == null) {
+            throw new InvalidProductDataException("Product price is required");
+        }
+        if (product.getCategory() == null || product.getCategory().isEmpty()) {
+            throw new InvalidProductDataException("Product category is required");
+        }
+        if (product.getStockQuantity() == null) {
+            throw new InvalidProductDataException("Product stock quantity is required"
             return ResponseEntity.badRequest().build();
         }
 
-        Product createdProduct = productService.createProduct(product);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdProduct);
-    }
-
-    /**
-     * PUT /api/v1/products/{id} - Replace an entire product
-     * @param id Product ID to update
-     * @param productDetails Complete product information to replace
-     * @return ResponseEntity with updated product or 404 if not found
+        Product createdProduct = productService.cr
+     * @throws ProductNotFoundException if product not found (404)
+     * @throws InvalidProductDataException if required fields are missing (400)
      */
     @PutMapping("/{id}")
     public ResponseEntity<Product> updateProduct(
@@ -140,16 +146,32 @@ public class ProductController {
             @RequestBody Product productDetails) {
         
         // Validate required fields
-        if (productDetails.getName() == null || productDetails.getName().isEmpty() ||
-            productDetails.getPrice() == null || productDetails.getCategory() == null ||
-            productDetails.getStockQuantity() == null) {
-            return ResponseEntity.badRequest().build();
+        if (productDetails.getName() == null || productDetails.getName().isEmpty()) {
+            throw new InvalidProductDataException("Product name is required");
+        }
+        if (productDetails.getPrice() == null) {
+            throw new InvalidProductDataException("Product price is required");
+        }
+        if (productDetails.getCategory() == null || productDetails.getCategory().isEmpty()) {
+            throw new InvalidProductDataException("Product category is required");
+        }
+        if (productDetails.getStockQuantity() == null) {
+            throw new InvalidProductDataException("Product stock quantity is required");
         }
 
         Optional<Product> updatedProduct = productService.updateProduct(id, productDetails);
-        return updatedProduct.map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
+        return updatedProduct.map(ResponseEntity::
+     * @throws ProductNotFoundException if product not found (404)
+     */
+    @PatchMapping("/{id}")
+    public ResponseEntity<Product> partialUpdateProduct(
+            @PathVariable Long id,
+            @RequestBody Product productDetails) {
+        
+        Optional<Product> existingProduct = productService.getProductById(id);
+        
+        if (existingProduct.isEmpty()) {
+            throw new ProductNotFoundException(id
 
     /**
      * PATCH /api/v1/products/{id} - Partially update a product
@@ -189,14 +211,14 @@ public class ProductController {
         }
         if (productDetails.getImageUrl() != null && !productDetails.getImageUrl().isEmpty()) {
             product.setImageUrl(productDetails.getImageUrl());
+     * @throws ProductNotFoundException if product not found (404)
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        if (!productService.deleteProduct(id)) {
+            throw new ProductNotFoundException(id);
         }
-
-        product.setUpdatedAt(java.time.LocalDateTime.now());
-        return ResponseEntity.ok(product);
-    }
-
-    /**
-     * DELETE /api/v1/products/{id} - Delete a product
+        return ResponseEntity.noContent().build();LETE /api/v1/products/{id} - Delete a product
      * @param id Product ID to delete
      * @return ResponseEntity with 204 No Content if successful, 404 if not found
      */
